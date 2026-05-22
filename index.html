@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrgDocs — Policy Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --navy2: #162850;
+    --teal: #0d9488;
+    --teal-light: #ccfbf1;
+    --teal-mid: #14b8a6;
+    --gold: #f59e0b;
+    --cream: #faf8f5;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-400: #94a3b8;
+    --gray-600: #475569;
+    --gray-800: #1e293b;
+    --text: #1a2332;
+    --gem-purple: #7c3aed;
+    --gem-light: #ede9fe;
+    --sidebar-w: 260px;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP NAV ── */
+  nav {
+    background: var(--navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+  }
+  .nav-brand-dot {
+    width: 10px; height: 10px;
+    background: var(--teal-mid);
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .nav-badge {
+    background: var(--gem-purple);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .nav-user {
+    width: 34px; height: 34px;
+    background: var(--teal);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  /* ── LAYOUT ── */
+  .app-body {
+    display: flex;
+    flex: 1;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    width: var(--sidebar-w);
+    background: var(--navy2);
+    color: rgba(255,255,255,0.85);
+    padding: 20px 0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .sidebar-section {
+    padding: 6px 16px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.35);
+    margin: 14px 0 4px;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    font-size: 0.87rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    border-left: 3px solid transparent;
+    color: rgba(255,255,255,0.75);
+  }
+  .sidebar-item:hover { background: rgba(255,255,255,0.07); color: white; }
+  .sidebar-item.active {
+    background: rgba(13,148,136,0.18);
+    color: var(--teal-mid);
+    border-left-color: var(--teal-mid);
+    font-weight: 500;
+  }
+  .sidebar-icon { font-size: 1rem; width: 18px; text-align: center; }
+  .sidebar-count {
+    margin-left: auto;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5);
+    font-size: 0.7rem;
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+  .sidebar-gem-btn {
+    margin: 20px 16px 8px;
+    background: var(--gem-purple);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.2s;
+    width: calc(100% - 32px);
+  }
+  .sidebar-gem-btn:hover { opacity: 0.88; }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    flex: 1;
+    padding: 32px 36px;
+    overflow-y: auto;
+  }
+
+  /* ── SEARCH BAR ── */
+  .search-wrap {
+    margin-bottom: 28px;
+  }
+  .search-label {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--navy);
+    margin-bottom: 14px;
+    display: block;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: white;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 0 18px;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-box:focus-within {
+    border-color: var(--teal-mid);
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.1);
+  }
+  .search-icon { color: var(--gray-400); font-size: 1rem; }
+  .search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    padding: 14px 0;
+    background: transparent;
+    color: var(--text);
+  }
+  .search-box input::placeholder { color: var(--gray-400); }
+  .search-filters {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .filter-chip {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--gray-200);
+    background: white;
+    color: var(--gray-600);
+    transition: all 0.15s;
+  }
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--teal-light);
+    border-color: var(--teal-mid);
+    color: var(--teal);
+  }
+  #search-results-count {
+    font-size: 0.82rem;
+    color: var(--gray-400);
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    border: 1px solid var(--gray-100);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--gray-600); font-weight: 500; }
+  .stat-pill {
+    display: inline-block;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .pill-green { background: #dcfce7; color: #15803d; }
+  .pill-amber { background: #fef3c7; color: #92400e; }
+  .pill-blue  { background: #dbeafe; color: #1e40af; }
+  .pill-purple { background: var(--gem-light); color: var(--gem-purple); }
+
+  /* ── SECTION HEADING ── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--navy);
+  }
+  .section-link {
+    font-size: 0.8rem;
+    color: var(--teal);
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* ── DOCUMENT CARDS ── */
+  .docs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .doc-card {
+    background: white;
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.15s, border-color 0.2s;
+    position: relative;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .doc-card:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+    border-color: var(--teal-mid);
+  }
+  .doc-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .doc-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .icon-hr    { background: #fff7ed; }
+  .icon-it    { background: #eff6ff; }
+  .icon-fin   { background: #f0fdf4; }
+  .icon-legal { background: #fdf4ff; }
+  .icon-ops   { background: #fff1f2; }
+  .doc-status {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .status-active   { background: #dcfce7; color: #15803d; }
+  .status-review   { background: #fef3c7; color: #92400e; }
+  .status-draft    { background: #dbeafe; color: #1e40af; }
+  .status-archived { background: var(--gray-100); color: var(--gray-600); }
+  .doc-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--navy);
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .doc-desc {
+    font-size: 0.8rem;
+    color: var(--gray-600);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .doc-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.73rem;
+    color: var(--gray-400);
+    border-top: 1px solid var(--gray-100);
+    padding-top: 10px;
+  }
+  .doc-meta-item { display: flex; align-items: center; gap: 4px; }
+  .doc-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+  }
+  .doc-btn {
+    flex: 1;
+    padding: 7px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 7px;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--gray-600);
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .doc-btn:hover { background: var(--gray-50); border-color: var(--gray-400); color: var(--text); }
+  .doc-btn.gem { border-color: var(--gem-purple); color: var(--gem-purple); }
+  .doc-btn.gem:hover { background: var(--gem-light); }
+
+  /* ── GEMINI PANEL ── */
+  .gemini-panel {
+    background: white;
+    border: 1.5px solid var(--gem-purple);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.08);
+  }
+  .gem-header {
+    background: linear-gradient(135deg, var(--gem-purple), #4f46e5);
+    color: white;
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .gem-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gem-logo {
+    width: 30px; height: 30px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .gem-title { font-weight: 600; font-size: 0.95rem; }
+  .gem-subtitle { font-size: 0.75rem; opacity: 0.75; }
+  .gem-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.75rem; opacity: 0.85;
+  }
+  .gem-dot { width: 7px; height: 7px; background: #4ade80; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .gem-body { padding: 20px 22px; }
+  .gem-desc {
+    font-size: 0.85rem;
+    color: var(--gray-600);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .gem-prompts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .gem-prompt {
+    border: 1.5px solid var(--gem-light);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 0.8rem;
+    color: var(--gem-purple);
+    cursor: pointer;
+    background: var(--gem-light);
+    transition: all 0.15s;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  .gem-prompt:hover {
+    background: #ddd6fe;
+    border-color: var(--gem-purple);
+  }
+  .gem-chat-input {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--gray-50);
+    transition: border-color 0.2s;
+  }
+  .gem-chat-input:focus-within { border-color: var(--gem-purple); background: white; }
+  .gem-chat-input input {
+    flex: 1;
+    border: none; outline: none;
+    background: transparent;
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+  .gem-chat-input input::placeholder { color: var(--gray-400); }
+  .gem-send {
+    background: var(--gem-purple);
+    border: none;
+    color: white;
+    padding: 10px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: opacity 0.15s;
+    height: 100%;
+  }
+  .gem-send:hover { opacity: 0.88; }
+  .gem-connect-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--gray-100);
+  }
+  .gem-api-input {
+    flex: 1;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    outline: none;
+    color: var(--text);
+    transition: border-color 0.2s;
+    background: var(--gray-50);
+  }
+  .gem-api-input:focus { border-color: var(--gem-purple); background: white; }
+  .gem-connect-btn {
+    background: none;
+    border: 1.5px solid var(--gem-purple);
+    color: var(--gem-purple);
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .gem-connect-btn:hover { background: var(--gem-light); }
+  .gem-response {
+    background: var(--gem-light);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.85rem;
+    color: var(--gray-800);
+    line-height: 1.65;
+    margin-top: 14px;
+    border-left: 3px solid var(--gem-purple);
+    display: none;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,31,61,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header {
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--navy); line-height: 1.3; }
+  .modal-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--gray-400); font-size: 1.3rem; line-height: 1;
+    padding: 2px 6px; border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--gray-100); color: var(--text); }
+  .modal-body { padding: 24px 28px; }
+  .modal-meta-row {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .modal-meta-item { font-size: 0.8rem; color: var(--gray-600); }
+  .modal-meta-item strong { color: var(--navy); font-weight: 600; display: block; margin-bottom: 2px; }
+  .modal-doc-content {
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--gray-800);
+    white-space: pre-wrap;
+    background: var(--gray-50);
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid var(--gray-200);
+  }
+  .modal-doc-content h3 { font-size: 0.95rem; font-weight: 600; color: var(--navy); margin: 16px 0 6px; }
+  .modal-actions {
+    display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;
+  }
+  .modal-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: flex; align-items: center; gap: 7px;
+    transition: opacity 0.15s;
+  }
+  .modal-btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--teal); color: white; }
+  .btn-gem { background: var(--gem-purple); color: white; }
+  .btn-outline { background: white; border: 1.5px solid var(--gray-200); color: var(--gray-600); }
+  .btn-outline:hover { background: var(--gray-50); opacity: 1; }
+
+  /* ── NO RESULTS ── */
+  #no-results {
+    display: none;
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--gray-400);
+    grid-column: 1 / -1;
+  }
+  #no-results .nr-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  #no-results p { font-size: 0.9rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.45);
+    text-align: center;
+    padding: 16px;
+    font-size: 0.75rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span class="nav-brand-dot"></span>
+    OrgDocs Portal
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge">✦ Gemini Connected</span>
+    <div class="nav-user" title="Your profile">YO</div>
+  </div>
+</nav>
+
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="sidebar-section">Navigation</div>
+    <div class="sidebar-item active" onclick="filterCategory('all')">
+      <span class="sidebar-icon">🏠</span> All Documents
+      <span class="sidebar-count" id="count-all">12</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('hr')">
+      <span class="sidebar-icon">👥</span> HR Policies
+      <span class="sidebar-count" id="count-hr">4</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('it')">
+      <span class="sidebar-icon">💻</span> IT & Security
+      <span class="sidebar-count" id="count-it">3</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('finance')">
+      <span class="sidebar-icon">💰</span> Finance
+      <span class="sidebar-count" id="count-finance">2</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('legal')">
+      <span class="sidebar-icon">⚖️</span> Legal & Compliance
+      <span class="sidebar-count" id="count-legal">2</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('ops')">
+      <span class="sidebar-icon">⚙️</span> Operations
+      <span class="sidebar-count" id="count-ops">1</span>
+    </div>
+
+    <div class="sidebar-section">Status</div>
+    <div class="sidebar-item" onclick="filterStatus('active')">
+      <span class="sidebar-icon">🟢</span> Active
+    </div>
+    <div class="sidebar-item" onclick="filterStatus('review')">
+      <span class="sidebar-icon">🟡</span> Under Review
+    </div>
+    <div class="sidebar-item" onclick="filterStatus('draft')">
+      <span class="sidebar-icon">🔵</span> Draft
+    </div>
+
+    <div class="sidebar-section">AI Assistant</div>
+    <button class="sidebar-gem-btn" onclick="document.getElementById('gemini-panel').scrollIntoView({behavior:'smooth'})">
+      ✦ Ask Gemini Gems
+    </button>
+    <div class="sidebar-item" onclick="openGeminiLink()">
+      <span class="sidebar-icon">🔗</span> Open Gemini Gems
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <span class="search-label">Policy Document Repository</span>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search policies, procedures, guidelines…" oninput="searchDocs()">
+      </div>
+      <div class="search-filters">
+        <span class="filter-chip active" onclick="setFilter(this,'all')">All</span>
+        <span class="filter-chip" onclick="setFilter(this,'hr')">HR</span>
+        <span class="filter-chip" onclick="setFilter(this,'it')">IT & Security</span>
+        <span class="filter-chip" onclick="setFilter(this,'finance')">Finance</span>
+        <span class="filter-chip" onclick="setFilter(this,'legal')">Legal</span>
+        <span class="filter-chip" onclick="setFilter(this,'ops')">Operations</span>
+      </div>
+      <div id="search-results-count"></div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Total Documents</div>
+        <span class="stat-pill pill-green">Up to date</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Pending Review</div>
+        <span class="stat-pill pill-amber">Action needed</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2</div>
+        <div class="stat-label">Draft Policies</div>
+        <span class="stat-pill pill-blue">In progress</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">✦</div>
+        <div class="stat-label">Gemini Gems</div>
+        <span class="stat-pill pill-purple">Connected</span>
+      </div>
+    </div>
+
+    <!-- GEMINI PANEL -->
+    <div id="gemini-panel" class="gemini-panel">
+      <div class="gem-header">
+        <div class="gem-header-left">
+          <div class="gem-logo">✦</div>
+          <div>
+            <div class="gem-title">Gemini Gems — Policy Assistant</div>
+            <div class="gem-subtitle">Ask questions about any policy in this repository</div>
+          </div>
+        </div>
+        <div class="gem-status">
+          <span class="gem-dot"></span> Connected
+        </div>
+      </div>
+      <div class="gem-body">
+        <p class="gem-desc">
+          Use Gemini Gems to instantly query, summarize, or compare policies. Paste your Gemini API key below to enable live AI responses, or click any suggestion to get started.
+        </p>
+        <div class="gem-prompts">
+          <div class="gem-prompt" onclick="fillPrompt(this)">Summarize our data retention policy</div>
+          <div class="gem-prompt" onclick="fillPrompt(this)">What are the steps for employee onboarding?</div>
+          <div class="gem-prompt" onclick="fillPrompt(this)">Compare our leave policy with best practices</div>
+          <div class="gem-prompt" onclick="fillPrompt(this)">List all policies that need review this quarter</div>
+        </div>
+        <div class="gem-chat-input">
+          <input type="text" id="gem-question" placeholder="Ask about any policy, procedure, or guideline…" onkeydown="if(event.key==='Enter') sendToGemini()">
+          <button class="gem-send" onclick="sendToGemini()">✦ Ask</button>
+        </div>
+        <div class="gem-connect-row">
+          <input class="gem-api-input" type="password" id="gem-api-key" placeholder="Paste your Gemini API key here (AIza…)">
+          <button class="gem-connect-btn" onclick="saveApiKey()">Connect</button>
+        </div>
+        <div id="gem-response" class="gem-response"></div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="section-head">
+      <div class="section-title" id="section-title">All Policy Documents</div>
+      <a class="section-link" onclick="filterCategory('all')">View all →</a>
+    </div>
+
+    <div class="docs-grid" id="docs-grid">
+      <!-- Cards injected by JS -->
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta-row" id="modal-meta"></div>
+      <div class="modal-doc-content" id="modal-content"></div>
+      <div class="modal-actions">
+        <button class="modal-btn btn-primary" onclick="downloadDoc()">⬇ Download</button>
+        <button class="modal-btn btn-gem" onclick="askGeminiAboutDoc()">✦ Ask Gemini</button>
+        <button class="modal-btn btn-outline" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  OrgDocs Policy Portal &nbsp;·&nbsp; Internal Use Only &nbsp;·&nbsp; Powered by GitHub + Gemini Gems
+</footer>
+
+<script>
+// ── DOCUMENT DATA ──
+const docs = [
+  {
+    id: 1, category: 'hr', icon: '👥', iconClass: 'icon-hr',
+    title: 'Employee Code of Conduct',
+    desc: 'Standards of professional behavior, ethics, and workplace expectations for all staff.',
+    status: 'active', version: 'v3.2', updated: 'Jan 2025', owner: 'HR Department',
+    content: `EMPLOYEE CODE OF CONDUCT\nVersion 3.2 | Effective: January 2025\nOwner: HR Department\n\n1. PURPOSE\nThis Code of Conduct establishes the standards of behavior expected of all employees, contractors, and representatives of the organization.\n\n2. PROFESSIONAL BEHAVIOR\n- Treat all colleagues, clients, and partners with respect and dignity.\n- Maintain confidentiality of sensitive organizational information.\n- Represent the organization positively in all professional interactions.\n\n3. CONFLICT OF INTEREST\nEmployees must disclose any personal interests that may conflict with their professional responsibilities. This includes but is not limited to financial interests, personal relationships, and outside employment.\n\n4. USE OF COMPANY RESOURCES\nOrganization resources — including equipment, systems, and intellectual property — are for business use only and must be used responsibly.\n\n5. REPORTING VIOLATIONS\nEmployees who witness or suspect violations of this Code should report them to their direct supervisor or HR. All reports will be handled confidentially and without retaliation.`
+  },
+  {
+    id: 2, category: 'hr', icon: '🏖️', iconClass: 'icon-hr',
+    title: 'Leave & Time-Off Policy',
+    desc: 'Annual leave, sick leave, parental leave entitlements and application procedures.',
+    status: 'active', version: 'v2.0', updated: 'Mar 2025', owner: 'HR Department',
+    content: `LEAVE & TIME-OFF POLICY\nVersion 2.0 | Effective: March 2025\nOwner: HR Department\n\n1. ANNUAL LEAVE\nFull-time employees are entitled to 15 days of paid annual leave per calendar year. Leave accrues at 1.25 days per month.\n\n2. SICK LEAVE\nEmployees are entitled to 10 days of paid sick leave per year. A medical certificate is required for absences exceeding 3 consecutive days.\n\n3. PARENTAL LEAVE\nPrimary caregivers are entitled to 90 days of paid parental leave. Secondary caregivers are entitled to 15 days.\n\n4. LEAVE APPLICATION PROCESS\n- Submit leave request via the HR portal at least 5 working days in advance.\n- Emergency leave may be requested with 24-hour notice.\n- Leave approval is subject to business requirements and manager discretion.\n\n5. CARRY-OVER\nUp to 5 unused annual leave days may be carried over to the next calendar year. Remaining unused leave is forfeited.`
+  },
+  {
+    id: 3, category: 'hr', icon: '🎓', iconClass: 'icon-hr',
+    title: 'Employee Onboarding Policy',
+    desc: 'Structured process for integrating new hires into the organization within the first 90 days.',
+    status: 'review', version: 'v1.4', updated: 'Feb 2025', owner: 'HR Department',
+    content: `EMPLOYEE ONBOARDING POLICY\nVersion 1.4 | Status: Under Review\nOwner: HR Department\n\n1. PURPOSE\nTo ensure all new employees receive a consistent, comprehensive introduction to the organization's culture, systems, and role expectations.\n\n2. PRE-BOARDING (Before Day 1)\n- Send welcome email with first-day logistics.\n- Prepare workstation, access credentials, and equipment.\n- Assign onboarding buddy from relevant department.\n\n3. WEEK 1\n- Orientation session covering mission, values, and org structure.\n- IT setup and security training completion.\n- Introduction to immediate team and key stakeholders.\n\n4. FIRST 30 DAYS\n- Complete mandatory compliance training modules.\n- Shadow key team members and attend departmental meetings.\n- First check-in with manager at day 15 and day 30.\n\n5. DAYS 31–90\n- Develop 90-day goal plan with direct manager.\n- Complete role-specific tool and process training.\n- Formal end-of-probation review at day 90.`
+  },
+  {
+    id: 4, category: 'hr', icon: '💼', iconClass: 'icon-hr',
+    title: 'Remote Work Policy',
+    desc: 'Guidelines for hybrid and fully remote work arrangements, eligibility, and expectations.',
+    status: 'draft', version: 'v0.8', updated: 'Apr 2025', owner: 'HR + Operations',
+    content: `REMOTE WORK POLICY\nVersion 0.8 | Status: Draft — Pending Approval\nOwner: HR Department & Operations\n\n1. ELIGIBILITY\nRemote work arrangements are available to employees who have completed their probation period and whose role is suitable for remote delivery.\n\n2. HYBRID SCHEDULE\nThe default arrangement is a minimum of 3 days in-office per week. Fully remote arrangements require VP-level approval.\n\n3. HOME OFFICE REQUIREMENTS\nEmployees must maintain a safe, professional workspace with reliable internet (minimum 25 Mbps). The organization will provide a one-time home office allowance of ₱5,000.\n\n4. AVAILABILITY & COMMUNICATION\n- Core hours: 9 AM – 3 PM local time, Monday to Friday.\n- Remote employees must be reachable via Teams/Slack during core hours.\n- Camera-on policy applies to all team and client meetings.\n\n5. SECURITY\nRemote employees must use the organization VPN for all work activities and must not use public Wi-Fi without VPN protection.`
+  },
+  {
+    id: 5, category: 'it', icon: '🔒', iconClass: 'icon-it',
+    title: 'Data Security & Privacy Policy',
+    desc: 'Rules governing the handling, storage, and protection of organizational and personal data.',
+    status: 'active', version: 'v4.1', updated: 'Jan 2025', owner: 'IT Security',
+    content: `DATA SECURITY & PRIVACY POLICY\nVersion 4.1 | Effective: January 2025\nOwner: IT Security Department\n\n1. SCOPE\nThis policy applies to all employees, contractors, and third parties with access to organizational data systems.\n\n2. DATA CLASSIFICATION\n- Public: Information approved for external sharing.\n- Internal: General business information, limited to employees.\n- Confidential: Sensitive business data; restricted access.\n- Restricted: PII and financial data; strict need-to-know access only.\n\n3. PASSWORD REQUIREMENTS\n- Minimum 12 characters, combining letters, numbers, and symbols.\n- Password rotation every 90 days for privileged accounts.\n- Multi-factor authentication (MFA) required for all systems.\n\n4. DATA RETENTION\n- Business records: 7 years.\n- Employee records: Duration of employment + 5 years.\n- Client data: As per contractual agreement or 3 years minimum.\n\n5. BREACH NOTIFICATION\nAny suspected data breach must be reported to the IT Security team within 1 hour of discovery. The team will assess and notify affected parties within 72 hours as required.`
+  },
+  {
+    id: 6, category: 'it', icon: '🌐', iconClass: 'icon-it',
+    title: 'Acceptable Use Policy',
+    desc: 'Permitted and prohibited uses of organizational IT systems, internet, and devices.',
+    status: 'active', version: 'v3.0', updated: 'Dec 2024', owner: 'IT Department',
+    content: `ACCEPTABLE USE POLICY\nVersion 3.0 | Effective: December 2024\nOwner: IT Department\n\n1. PURPOSE\nTo define acceptable use of the organization's IT infrastructure, internet access, and computing devices.\n\n2. PERMITTED USES\n- Business communications and collaboration.\n- Research and work-related information gathering.\n- Approved software and cloud applications.\n\n3. PROHIBITED USES\n- Accessing illegal or inappropriate content.\n- Installing unauthorized software without IT approval.\n- Sharing login credentials with others.\n- Using organizational systems for personal commercial activities.\n\n4. MONITORING\nThe organization reserves the right to monitor IT system usage for security and compliance purposes. Users have no expectation of privacy on organizational systems.\n\n5. ENFORCEMENT\nViolations may result in disciplinary action up to and including termination, and may be referred to law enforcement where applicable.`
+  },
+  {
+    id: 7, category: 'it', icon: '🛡️', iconClass: 'icon-it',
+    title: 'Incident Response Plan',
+    desc: 'Procedures for detecting, reporting, and recovering from cybersecurity incidents.',
+    status: 'review', version: 'v2.1', updated: 'Mar 2025', owner: 'IT Security',
+    content: `INCIDENT RESPONSE PLAN\nVersion 2.1 | Status: Under Review\nOwner: IT Security Department\n\n1. INCIDENT CATEGORIES\n- Level 1 (Low): Minor issue, no data exposure, contained.\n- Level 2 (Medium): Limited impact, potential data risk.\n- Level 3 (High): Major breach or system compromise.\n- Level 4 (Critical): Organization-wide impact, regulatory notification required.\n\n2. RESPONSE TEAM\n- Incident Commander: IT Security Lead\n- Communications Lead: Chief Communications Officer\n- Legal Advisor: General Counsel\n- Technical Response: IT Infrastructure Team\n\n3. RESPONSE STEPS\nStep 1: Detect and report the incident.\nStep 2: Contain the threat.\nStep 3: Assess scope and impact.\nStep 4: Notify stakeholders.\nStep 5: Eradicate and recover.\nStep 6: Post-incident review within 14 days.\n\n4. CONTACT\nReport all incidents to: security@organization.com or call the 24/7 IT hotline.`
+  },
+  {
+    id: 8, category: 'finance', icon: '🧾', iconClass: 'icon-fin',
+    title: 'Expense Reimbursement Policy',
+    desc: 'Eligible expenses, spending limits, and claim submission procedures for employees.',
+    status: 'active', version: 'v2.3', updated: 'Feb 2025', owner: 'Finance Department',
+    content: `EXPENSE REIMBURSEMENT POLICY\nVersion 2.3 | Effective: February 2025\nOwner: Finance Department\n\n1. ELIGIBLE EXPENSES\n- Business travel (airfare, accommodation, ground transport)\n- Client entertainment (subject to approval)\n- Work-from-home equipment (with prior IT approval)\n- Professional development and training\n\n2. SPENDING LIMITS\n- Meals (per person, per day): ₱800 local / ₱1,500 international\n- Accommodation: ₱5,000 per night domestic / ₱8,000 international\n- Client entertainment: ₱3,000 per occasion (VP approval required above this)\n\n3. SUBMISSION REQUIREMENTS\n- Submit claims within 30 days of incurring the expense.\n- Attach original receipts or e-receipts for all amounts over ₱200.\n- Complete the reimbursement form via the Finance portal.\n\n4. APPROVAL\n- Claims up to ₱5,000: Direct manager approval.\n- Claims ₱5,000–₱20,000: Department head approval.\n- Claims above ₱20,000: CFO approval required.\n\n5. PAYMENT\nApproved claims are processed within 10 business days and paid via payroll.`
+  },
+  {
+    id: 9, category: 'finance', icon: '📊', iconClass: 'icon-fin',
+    title: 'Budget Management Policy',
+    desc: 'Annual budget planning cycle, departmental allocation, and variance reporting requirements.',
+    status: 'draft', version: 'v1.0', updated: 'Apr 2025', owner: 'Finance Department',
+    content: `BUDGET MANAGEMENT POLICY\nVersion 1.0 | Status: Draft\nOwner: Finance Department\n\n1. PURPOSE\nTo establish a structured process for annual budget planning, approval, and monitoring across all departments.\n\n2. BUDGET CYCLE\n- Q3 (July–September): Budget preparation by department heads.\n- October: Finance consolidation and review.\n- November: Executive review and adjustment.\n- December: Board approval and communication.\n- January: Budget effective date.\n\n3. BUDGET REQUESTS\nDepartment heads must submit budget requests using the standard Budget Request Template. All requests must include justification, expected ROI, and risk assessment for items above ₱100,000.\n\n4. VARIANCE REPORTING\nDepartments must submit monthly variance reports by the 5th of each month. Variances exceeding 10% of the monthly allocation require written explanation.\n\n5. BUDGET AMENDMENTS\nMid-year budget amendments require CFO approval. Unplanned expenditures exceeding ₱50,000 require CFO and CEO approval.`
+  },
+  {
+    id: 10, category: 'legal', icon: '📋', iconClass: 'icon-legal',
+    title: 'Data Retention Policy',
+    desc: 'Schedules and rules for how long different categories of data and records must be kept.',
+    status: 'active', version: 'v3.1', updated: 'Jan 2025', owner: 'Legal & Compliance',
+    content: `DATA RETENTION POLICY\nVersion 3.1 | Effective: January 2025\nOwner: Legal & Compliance\n\n1. PURPOSE\nTo define how long different types of organizational records and data must be retained to meet legal, regulatory, and business requirements.\n\n2. RETENTION SCHEDULE\n\nFinancial Records\n- Invoices and receipts: 7 years\n- Tax records: 10 years\n- Payroll records: 7 years\n\nEmployee Records\n- Active employee files: Duration of employment + 5 years\n- Recruitment records (unsuccessful): 1 year\n- Training records: Duration of employment + 3 years\n\nClient & Contract Records\n- Active contracts: Duration + 7 years\n- Client communications: 3 years\n\nIT & Security Records\n- System access logs: 1 year\n- Security incident reports: 5 years\n\n3. DISPOSAL\nRecords that have reached their retention limit must be securely disposed of. Physical documents: cross-cut shredding. Digital records: secure deletion per IT Security guidelines.\n\n4. LEGAL HOLDS\nWhen litigation is anticipated, normal retention schedules are suspended. Legal team will issue Legal Hold Notices as needed.`
+  },
+  {
+    id: 11, category: 'legal', icon: '⚖️', iconClass: 'icon-legal',
+    title: 'Anti-Harassment Policy',
+    desc: 'Zero-tolerance stance on workplace harassment with reporting procedures and protections.',
+    status: 'active', version: 'v2.2', updated: 'Nov 2024', owner: 'Legal & HR',
+    content: `ANTI-HARASSMENT POLICY\nVersion 2.2 | Effective: November 2024\nOwner: Legal & HR Departments\n\n1. POLICY STATEMENT\nThe organization is committed to providing a workplace free from harassment, bullying, and discrimination. This policy applies to all employees, contractors, clients, and visitors.\n\n2. DEFINITIONS\nHarassment includes verbal, physical, or visual conduct that creates an intimidating, hostile, or offensive work environment. This includes sexual harassment, discrimination based on protected characteristics, and cyberbullying.\n\n3. REPORTING\nEmployees who experience or witness harassment should:\n- Report to their direct supervisor or HR Business Partner.\n- If the supervisor is involved, report directly to the HR Director or CEO.\n- Use the anonymous reporting hotline: 1800-XXX-XXXX.\nAll reports are treated with strict confidentiality.\n\n4. INVESTIGATION\nAll reports will be investigated within 10 working days. The organization will take appropriate disciplinary action, up to and including termination.\n\n5. NON-RETALIATION\nRetaliation against employees who report harassment in good faith is strictly prohibited and is itself a violation of this policy.`
+  },
+  {
+    id: 12, category: 'ops', icon: '🔄', iconClass: 'icon-ops',
+    title: 'Business Continuity Plan',
+    desc: 'Procedures to maintain essential operations during disruptions, disasters, or emergencies.',
+    status: 'review', version: 'v1.8', updated: 'Mar 2025', owner: 'Operations',
+    content: `BUSINESS CONTINUITY PLAN\nVersion 1.8 | Status: Under Review\nOwner: Operations Department\n\n1. PURPOSE\nTo ensure the organization can maintain critical operations and recover rapidly from disruptions including natural disasters, cyberattacks, or operational failures.\n\n2. CRITICAL FUNCTIONS\n- Customer service and communications\n- Financial processing and payroll\n- IT infrastructure and data access\n- Key supply chain and vendor relationships\n\n3. RECOVERY TIME OBJECTIVES (RTO)\n- Critical systems (IT, communications): 4 hours\n- Core business functions: 24 hours\n- Full operations restoration: 72 hours\n\n4. RESPONSE TEAM\n- Business Continuity Lead: COO\n- IT Recovery: IT Director\n- Communications: Chief Communications Officer\n- Finance: CFO\n\n5. TESTING\nThe BCP is tested through tabletop exercises quarterly and a full simulation annually. Results are documented and used to update the plan.\n\n6. ACTIVATION\nThe COO has authority to activate the BCP. All department heads will be notified via the emergency contact list maintained by Operations.`
+  }
+];
+
+let currentFilter = 'all';
+let currentStatusFilter = null;
+let currentDoc = null;
+let gemApiKey = '';
+
+// ── RENDER ──
+function renderDocs(list) {
+  const grid = document.getElementById('docs-grid');
+  grid.innerHTML = '';
+  if (list.length === 0) {
+    grid.innerHTML = `<div id="no-results" style="display:block;grid-column:1/-1;text-align:center;padding:48px 20px;color:#94a3b8">
+      <div style="font-size:2.5rem;margin-bottom:12px">🔍</div>
+      <p style="font-size:0.9rem">No documents matched your search. Try different keywords.</p>
+    </div>`;
+    return;
+  }
+  list.forEach(doc => {
+    const card = document.createElement('div');
+    card.className = 'doc-card';
+    card.setAttribute('data-id', doc.id);
+    card.innerHTML = `
+      <div class="doc-card-top">
+        <div class="doc-icon ${doc.iconClass}">${doc.icon}</div>
+        <span class="doc-status status-${doc.status}">${doc.status === 'active' ? 'Active' : doc.status === 'review' ? 'Under Review' : doc.status === 'draft' ? 'Draft' : 'Archived'}</span>
+      </div>
+      <div class="doc-title">${doc.title}</div>
+      <div class="doc-desc">${doc.desc}</div>
+      <div class="doc-meta">
+        <span class="doc-meta-item">📄 ${doc.version}</span>
+        <span class="doc-meta-item">🗓 ${doc.updated}</span>
+        <span class="doc-meta-item" style="margin-left:auto">👤 ${doc.owner.split(' ')[0]}</span>
+      </div>
+      <div class="doc-actions">
+        <button class="doc-btn" onclick="openModal(${doc.id})">👁 View</button>
+        <button class="doc-btn gem" onclick="openGeminiForDoc(${doc.id})">✦ Ask AI</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function getFilteredDocs() {
+  let list = docs;
+  if (currentFilter && currentFilter !== 'all') {
+    list = list.filter(d => d.category === currentFilter);
+  }
+  if (currentStatusFilter) {
+    list = list.filter(d => d.status === currentStatusFilter);
+  }
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  if (q) {
+    list = list.filter(d =>
+      d.title.toLowerCase().includes(q) ||
+      d.desc.toLowerCase().includes(q) ||
+      d.content.toLowerCase().includes(q) ||
+      d.owner.toLowerCase().includes(q)
+    );
+  }
+  return list;
+}
+
+function refresh() {
+  const list = getFilteredDocs();
+  renderDocs(list);
+  const countEl = document.getElementById('search-results-count');
+  const q = document.getElementById('search-input').value.trim();
+  if (q) {
+    countEl.style.display = 'block';
+    countEl.textContent = `${list.length} result${list.length !== 1 ? 's' : ''} for "${q}"`;
+  } else {
+    countEl.style.display = 'none';
+  }
+}
+
+function filterCategory(cat) {
+  currentFilter = cat;
+  currentStatusFilter = null;
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const labels = { all: 'All Policy Documents', hr: 'HR Policies', it: 'IT & Security', finance: 'Finance', legal: 'Legal & Compliance', ops: 'Operations' };
+  document.getElementById('section-title').textContent = labels[cat] || 'Policy Documents';
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.toggle('active', c.textContent.toLowerCase().replace(/ & /g, '') === cat || (cat === 'all' && c.textContent === 'All'));
+  });
+  refresh();
+}
+
+function filterStatus(status) {
+  currentStatusFilter = status;
+  currentFilter = 'all';
+  refresh();
+}
+
+function setFilter(el, cat) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterCategory(cat);
+}
+
+function searchDocs() { refresh(); }
+
+// ── MODAL ──
+function openModal(id) {
+  const doc = docs.find(d => d.id === id);
+  if (!doc) return;
+  currentDoc = doc;
+  document.getElementById('modal-title').textContent = doc.title;
+  document.getElementById('modal-meta').innerHTML = `
+    <div class="modal-meta-item"><strong>Version</strong>${doc.version}</div>
+    <div class="modal-meta-item"><strong>Last Updated</strong>${doc.updated}</div>
+    <div class="modal-meta-item"><strong>Owner</strong>${doc.owner}</div>
+    <div class="modal-meta-item"><strong>Status</strong><span class="doc-status status-${doc.status}" style="margin-top:2px">${doc.status}</span></div>
+    <div class="modal-meta-item"><strong>Category</strong>${doc.category.toUpperCase()}</div>
+  `;
+  document.getElementById('modal-content').textContent = doc.content;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  currentDoc = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function downloadDoc() {
+  if (!currentDoc) return;
+  const blob = new Blob([currentDoc.content], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = currentDoc.title.replace(/\s+/g, '-').toLowerCase() + '.txt';
+  a.click();
+}
+
+function askGeminiAboutDoc() {
+  if (!currentDoc) return;
+  closeModal();
+  document.getElementById('gem-question').value = `Summarize the key points of: ${currentDoc.title}`;
+  document.getElementById('gemini-panel').scrollIntoView({ behavior: 'smooth' });
+  sendToGemini();
+}
+
+function openGeminiForDoc(id) {
+  const doc = docs.find(d => d.id === id);
+  if (!doc) return;
+  document.getElementById('gem-question').value = `Explain the key points of the "${doc.title}" policy`;
+  document.getElementById('gemini-panel').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── GEMINI ──
+function fillPrompt(el) {
+  document.getElementById('gem-question').value = el.textContent;
+}
+
+function saveApiKey() {
+  const key = document.getElementById('gem-api-key').value.trim();
+  if (!key) return alert('Please enter a valid Gemini API key.');
+  gemApiKey = key;
+  alert('✦ Gemini API key saved! You can now use live AI responses.');
+}
+
+function openGeminiLink() {
+  window.open('https://gemini.google.com/gems', '_blank');
+}
+
+async function sendToGemini() {
+  const question = document.getElementById('gem-question').value.trim();
+  if (!question) return;
+  const responseEl = document.getElementById('gem-response');
+  responseEl.style.display = 'block';
+  responseEl.textContent = '✦ Thinking…';
+
+  // Build context from all docs
+  const context = docs.map(d => `[${d.title}]\n${d.content}`).join('\n\n---\n\n');
+
+  if (gemApiKey) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${gemApiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `You are a helpful policy assistant for an organization. Use the following policy documents as your knowledge base to answer the user's question accurately and concisely.\n\nPOLICY DOCUMENTS:\n${context}\n\nUSER QUESTION: ${question}\n\nProvide a clear, professional answer based on the policies above.`
+            }]
+          }]
+        })
+      });
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      responseEl.textContent = text || '⚠ No response received. Please check your API key and try again.';
+    } catch (err) {
+      responseEl.textContent = '⚠ Could not connect to Gemini API. Please check your API key and network connection.';
+    }
+  } else {
+    // Demo mode — simulate a response
+    setTimeout(() => {
+      const demos = {
+        'leave': 'Based on the Leave & Time-Off Policy (v2.0): Full-time employees are entitled to 15 days annual leave per year, 10 days sick leave, and 90 days parental leave for primary caregivers. Leave must be applied for at least 5 working days in advance via the HR portal.',
+        'data': 'Based on the Data Security & Privacy Policy (v4.1): Data is classified into four levels — Public, Internal, Confidential, and Restricted. MFA is required for all systems, passwords must be 12+ characters, and breaches must be reported within 1 hour of discovery.',
+        'expense': 'Based on the Expense Reimbursement Policy (v2.3): Eligible expenses include travel, client entertainment, and approved equipment. Meal allowances are ₱800/day local and ₱1,500/day international. Claims must be submitted within 30 days with receipts.',
+        'onboard': 'Based on the Employee Onboarding Policy (v1.4): New hires go through pre-boarding, a structured Week 1 orientation, 30-day check-ins, and a formal 90-day probation review. Mandatory compliance training must be completed in the first 30 days.',
+      };
+      const q = question.toLowerCase();
+      let reply = '✦ Demo mode: Add your Gemini API key to get live AI answers. Based on your organization\'s policies, this portal contains 12 policy documents across HR, IT, Finance, Legal, and Operations categories.';
+      for (const [key, val] of Object.entries(demos)) {
+        if (q.includes(key)) { reply = val; break; }
+      }
+      responseEl.textContent = reply;
+    }, 800);
+  }
+}
+
+// ── INIT ──
+renderDocs(docs);
+</script>
+</body>
+</html>
